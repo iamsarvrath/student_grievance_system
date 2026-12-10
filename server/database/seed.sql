@@ -64,7 +64,7 @@ FROM (
   UNION ALL SELECT 'Transportation Issue', 'Institute bus and transport service concerns.', 'Transportation'
   UNION ALL SELECT 'Faculty Related Issue', 'Concerns related to teaching or faculty interaction.', 'Student Affairs'
 ) category
-JOIN departments d ON d.name = category.department_name
+JOIN departments d ON d.name = category.department_name COLLATE utf8mb4_0900_ai_ci
 ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP;
 
 INSERT INTO grievances (grievance_number, student_id, category_id, department_id, assigned_officer_id, title, description, priority, status, submitted_at, assigned_at, resolved_at, closed_at, resolution_remark, due_at)
@@ -122,5 +122,5 @@ FROM (
   UNION ALL SELECT 'Transportation Issue', 'Institute bus and transport service concerns.', 'Transportation'
   UNION ALL SELECT 'Faculty Related Issue', 'Concerns related to teaching or faculty interaction.', 'Student Affairs'
 ) category
-JOIN departments d ON d.name = category.department_name
+JOIN departments d ON d.name = category.department_name COLLATE utf8mb4_0900_ai_ci
 ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP;

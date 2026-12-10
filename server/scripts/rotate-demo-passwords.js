@@ -14,11 +14,14 @@ const demoEmails = [
   'officer3.dev@vit.edu',
 ]
 
-const connection = await databasePool.getConnection()
+let connection
+let transactionStarted = false
 const rotatedAccounts = []
 
 try {
+  connection = await databasePool.getConnection()
   await connection.beginTransaction()
+  transactionStarted = true
   const [users] = await connection.query(
     'SELECT id, email, role FROM users WHERE email IN (?) ORDER BY email FOR UPDATE',
     [demoEmails],
@@ -36,19 +39,22 @@ try {
   }
 
   await connection.commit()
+  transactionStarted = false
   console.log('Demo account passwords rotated. Save these one-time credentials privately:')
   for (const account of rotatedAccounts) {
     console.log(`${account.role} ${account.email}: ${account.password}`)
   }
 } catch (error) {
-  try {
-    await connection.rollback()
-  } catch (rollbackError) {
-    console.error('Failed to roll back demo password rotation:', rollbackError)
+  if (connection && transactionStarted) {
+    try {
+      await connection.rollback()
+    } catch (rollbackError) {
+      console.error('Failed to roll back demo password rotation:', rollbackError.message)
+    }
   }
   console.error('Failed to rotate demo passwords:', error.message)
   process.exitCode = 1
 } finally {
-  connection.release()
+  if (connection) connection.release()
   await databasePool.end()
 }

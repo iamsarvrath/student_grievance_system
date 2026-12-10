@@ -273,13 +273,20 @@ $env:DB_SSL = 'true'
 $env:DB_HOST = '<TiDB host>'
 $env:DB_PORT = '4000'
 $env:DB_USER = '<TiDB username>'
-$env:DB_PASSWORD = '<TiDB password>'
+$securePassword = Read-Host 'TiDB password' -AsSecureString
+$passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+try {
+    $env:DB_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
+}
+finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
+}
 $env:DB_NAME = 'student_grievance_db'
 npm run rotate-demo-passwords
 npm run create-admin -- demo-admin@example.com "Demo Administrator"
 ```
 
-Both scripts generate one-time passwords and print them once. Save the credentials privately and share only the accounts needed for your demo with your instructor; never put the generated credentials in this repository. The rotation invalidates the well-known local seed passwords on the public database.
+Both scripts generate one-time passwords and print them once. Save the credentials privately and share only the accounts needed for your demo with your instructor; never put the generated credentials in this repository. If an administrator password is exposed, reset it from the same trusted terminal with `npm run reset-admin-password -- demo-admin@example.com`; this replaces the password for that existing Admin account. The demo rotation invalidates the well-known local seed passwords on the public database.
 
 ### 4. Deploy the Render Blueprint
 

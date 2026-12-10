@@ -44,10 +44,7 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_HOST
-        fromService:
-          type: web
-          name: grievance-demo-api
-          property: host
+        value: grievance-demo-api.onrender.com
     headers:
       - path: /*
         name: Strict-Transport-Security

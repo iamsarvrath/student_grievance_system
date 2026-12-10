@@ -71,6 +71,7 @@ export const adminAPI = {
   updateCategory: (id, data) => api.put(`/admin/categories/${id}`, data),
   grievances: (params) => api.get('/admin/grievances', { params }),
   assign: (id, data) => api.patch(`/admin/grievances/${id}/assign`, data),
+  review: (id) => api.patch(`/grievances/${id}/status`, { status: 'UNDER_REVIEW' }),
   profile: () => api.get('/admin/profile'),
   notifications: () => api.get('/admin/notifications'),
   markNotificationRead: (id) => api.patch(`/admin/notifications/${id}/read`),

@@ -673,6 +673,8 @@ REOPENED -----> IN_PROGRESS
 | `REOPENED` | `IN_PROGRESS` | `OFFICER` or `ADMIN` | Yes, assigned grievance required |
 | Any invalid pair | Any | Any | No |
 
+In the admin grievance detail view, first move a newly submitted grievance to `UNDER_REVIEW`, then assign an active officer from the matching department.
+
 The authoritative definitions are in `server/src/constants/grievanceStatus.js`. The transactional business layer is `server/src/services/grievanceWorkflowService.js`. Controllers do not directly change status without passing through this service.
 
 ### Workflow APIs

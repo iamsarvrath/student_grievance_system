@@ -67,6 +67,17 @@ FROM (
 JOIN departments d ON d.name = category.department_name COLLATE utf8mb4_0900_ai_ci
 ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP;
 
+INSERT INTO students (user_id, student_id, course, branch, year, division, batch)
+SELECT id, 'VIT-STU-0001', 'B.Tech', 'Computer Engineering', 3, 'A', '2024'
+FROM users WHERE email = 'student.dev@vit.edu'
+ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP;
+
+INSERT INTO officers (user_id, employee_id, department_id, designation)
+SELECT u.id, 'VIT-OFF-0001', d.id, 'Student Support Officer'
+FROM users u CROSS JOIN departments d
+WHERE u.email = 'officer.dev@vit.edu' AND d.name = 'Student Affairs'
+ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP;
+
 INSERT INTO grievances (grievance_number, student_id, category_id, department_id, assigned_officer_id, title, description, priority, status, submitted_at, assigned_at, resolved_at, closed_at, resolution_remark, due_at)
 SELECT 'GRV-2026-000101', s.id, c.id, d.id, NULL, 'Attendance record correction', 'Attendance for two lectures is missing from the student record and needs review.', 'MEDIUM', 'SUBMITTED', CURRENT_TIMESTAMP, NULL, NULL, NULL, NULL, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 5 DAY)
 FROM students s JOIN categories c ON c.name = 'Attendance Issue' JOIN departments d ON d.name = 'Academic' WHERE s.student_id = 'VIT-STU-0002'
@@ -96,31 +107,15 @@ SELECT 'GRV-2026-000107', s.id, c.id, d.id, o.id, 'Room allocation follow-up', '
 FROM students s JOIN categories c ON c.name = 'Room Allocation' JOIN departments d ON d.name = 'Hostel' JOIN officers o ON o.employee_id = 'VIT-OFF-0001' WHERE s.student_id = 'VIT-STU-0004'
 ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP;
 
-INSERT INTO students (user_id, student_id, course, branch, year, division, batch)
-SELECT id, 'VIT-STU-0001', 'B.Tech', 'Computer Engineering', 3, 'A', '2024'
-FROM users WHERE email = 'student.dev@vit.edu'
+INSERT INTO grievances (grievance_number, student_id, category_id, department_id, assigned_officer_id, title, description, priority, status, submitted_at, assigned_at, resolved_at, closed_at, resolution_remark, due_at)
+SELECT 'GRV-2026-000108', s.id, c.id, d.id, NULL, 'Scholarship application status', 'The scholarship application status has not changed after the required documents were submitted.', 'MEDIUM', 'SUBMITTED', CURRENT_TIMESTAMP, NULL, NULL, NULL, NULL, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 5 DAY)
+FROM students s JOIN categories c ON c.name = 'Scholarship Issue' JOIN departments d ON d.name = 'Finance' WHERE s.student_id = 'VIT-STU-0005'
 ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP;
-
-INSERT INTO officers (user_id, employee_id, department_id, designation)
-SELECT u.id, 'VIT-OFF-0001', d.id, 'Student Support Officer'
-FROM users u CROSS JOIN departments d
-WHERE u.email = 'officer.dev@vit.edu' AND d.name = 'Student Affairs'
+INSERT INTO grievances (grievance_number, student_id, category_id, department_id, assigned_officer_id, title, description, priority, status, submitted_at, assigned_at, resolved_at, closed_at, resolution_remark, due_at)
+SELECT 'GRV-2026-000109', s.id, c.id, d.id, NULL, 'Classroom projector repair', 'The projector in the assigned classroom is not displaying presentations reliably.', 'LOW', 'UNDER_REVIEW', CURRENT_TIMESTAMP, NULL, NULL, NULL, NULL, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 7 DAY)
+FROM students s JOIN categories c ON c.name = 'Infrastructure Issue' JOIN departments d ON d.name = 'Infrastructure' WHERE s.student_id = 'VIT-STU-0001'
 ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP;
-
-INSERT INTO categories (name, description, department_id)
-SELECT category.name, category.description, d.id
-FROM (
-  SELECT 'Exam Result Issue' AS name, 'Concerns about examination results or marks.' AS description, 'Examination' AS department_name
-  UNION ALL SELECT 'Attendance Issue', 'Attendance records and related corrections.', 'Academic'
-  UNION ALL SELECT 'Hostel Maintenance', 'Repairs and maintenance in hostel facilities.', 'Hostel'
-  UNION ALL SELECT 'Room Allocation', 'Hostel room allocation and accommodation concerns.', 'Hostel'
-  UNION ALL SELECT 'Library Issue', 'Library access, resources or service concerns.', 'Library'
-  UNION ALL SELECT 'Fee Issue', 'Fee payment, receipts and account concerns.', 'Finance'
-  UNION ALL SELECT 'Scholarship Issue', 'Scholarship application or disbursement concerns.', 'Finance'
-  UNION ALL SELECT 'Wi-Fi Problem', 'Campus network and Wi-Fi connectivity concerns.', 'IT'
-  UNION ALL SELECT 'Infrastructure Issue', 'Campus building, classroom or facility concerns.', 'Infrastructure'
-  UNION ALL SELECT 'Transportation Issue', 'Institute bus and transport service concerns.', 'Transportation'
-  UNION ALL SELECT 'Faculty Related Issue', 'Concerns related to teaching or faculty interaction.', 'Student Affairs'
-) category
-JOIN departments d ON d.name = category.department_name COLLATE utf8mb4_0900_ai_ci
+INSERT INTO grievances (grievance_number, student_id, category_id, department_id, assigned_officer_id, title, description, priority, status, submitted_at, assigned_at, resolved_at, closed_at, resolution_remark, due_at)
+SELECT 'GRV-2026-000110', s.id, c.id, d.id, o.id, 'Faculty meeting request', 'A follow-up meeting is requested to discuss the response to the submitted academic concern.', 'MEDIUM', 'ASSIGNED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL, NULL, NULL, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 5 DAY)
+FROM students s JOIN categories c ON c.name = 'Faculty Related Issue' JOIN departments d ON d.id = c.department_id JOIN officers o ON o.employee_id = 'VIT-OFF-0001' WHERE s.student_id = 'VIT-STU-0001'
 ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP;

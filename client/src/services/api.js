@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const renderApiHost = import.meta.env.VITE_API_HOST
-const apiBaseUrl = renderApiHost
+export const apiBaseUrl = renderApiHost
   ? `https://${renderApiHost}/api`
   : import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 

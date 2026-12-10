@@ -1,0 +1,34 @@
+{
+  "info": {
+    "name": "Student Grievance System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "grievanceId", "value": "1" }
+  ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "Authentication", "item": [
+      { "name": "Student Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"student.dev@vit.edu\",\n  \"password\": \"StudentDev123!\"\n}" }, "url": "{{baseUrl}}/auth/login" } },
+      { "name": "Current User", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+      { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" } }
+    ] },
+    { "name": "Student", "item": [
+      { "name": "Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/students/dashboard" } },
+      { "name": "Grievances", "request": { "method": "GET", "url": "{{baseUrl}}/grievances" } },
+      { "name": "Grievance Details", "request": { "method": "GET", "url": "{{baseUrl}}/grievances/{{grievanceId}}" } },
+      { "name": "Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/notifications" } }
+    ] },
+    { "name": "Officer", "item": [
+      { "name": "Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/officers/dashboard" } },
+      { "name": "Assigned Grievances", "request": { "method": "GET", "url": "{{baseUrl}}/officers/grievances" } }
+    ] },
+    { "name": "Admin", "item": [
+      { "name": "Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/admin/dashboard" } },
+      { "name": "Users", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } },
+      { "name": "Officers", "request": { "method": "GET", "url": "{{baseUrl}}/admin/officers" } },
+      { "name": "All Grievances", "request": { "method": "GET", "url": "{{baseUrl}}/admin/grievances" } }
+    ] }
+  ]
+}

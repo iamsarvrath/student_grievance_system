@@ -1,0 +1,27 @@
+import { Plus, Search, SlidersHorizontal } from 'lucide-react'
+import { startTransition, useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import Button from '../components/common/Button'
+import EmptyState from '../components/common/EmptyState'
+import ErrorMessage from '../components/common/ErrorMessage'
+import LoadingSpinner from '../components/common/LoadingSpinner'
+import PriorityBadge from '../components/common/PriorityBadge'
+import StatusBadge from '../components/common/StatusBadge'
+import { categoryAPI, departmentAPI, grievanceAPI } from '../services/api'
+
+function StudentGrievances() {
+  const [data, setData] = useState({ grievances: [], pagination: { page: 1, totalPages: 1, total: 0 } })
+  const [catalogs, setCatalogs] = useState({ categories: [], departments: [] })
+  const [filters, setFilters] = useState({ search: '', status: '', priority: '', categoryId: '', departmentId: '', sort: 'newest', page: 1, limit: 10 })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const load = useCallback(async () => { startTransition(() => setLoading(true)); try { const response = await grievanceAPI.list(filters); startTransition(() => { setError(''); setData(response.data.data) }) } catch { startTransition(() => setError('Unable to load your grievances.')) } finally { startTransition(() => setLoading(false)) } }, [filters])
+  useEffect(() => { Promise.all([categoryAPI.list(), departmentAPI.list()]).then(([categories, departments]) => setCatalogs({ categories: categories.data.data.categories, departments: departments.data.data.departments })).catch(() => setError('Unable to load filters.')); }, [])
+  useEffect(() => { load() }, [load])
+  const update = (event) => setFilters({ ...filters, [event.target.name]: event.target.value, page: 1 })
+
+  return <main className="student-page"><div className="student-container"><header className="student-page-heading"><div><p className="eyebrow">Student workspace</p><h1>My grievances</h1><p>Search and filter every concern you have submitted.</p></div><Button to="/student/grievances/new"><Plus size={17} /> New grievance</Button></header><section className="student-panel filter-panel"><div className="filter-search"><Search size={17} /><input name="search" value={filters.search} onChange={update} placeholder="Search by number or title" aria-label="Search grievances" /></div><div className="filter-controls"><select name="status" value={filters.status} onChange={update}><option value="">All statuses</option>{['SUBMITTED', 'UNDER_REVIEW', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED', 'REOPENED'].map((status) => <option key={status} value={status}>{status.replace('_', ' ')}</option>)}</select><select name="priority" value={filters.priority} onChange={update}><option value="">All priorities</option>{['LOW', 'MEDIUM', 'HIGH', 'URGENT'].map((priority) => <option key={priority}>{priority}</option>)}</select><select name="departmentId" value={filters.departmentId} onChange={update}><option value="">All departments</option>{catalogs.departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}</select><select name="categoryId" value={filters.categoryId} onChange={update}><option value="">All categories</option>{catalogs.categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select><select name="sort" value={filters.sort} onChange={update}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="updated">Recently updated</option><option value="priority">Highest priority</option></select></div></section>{loading ? <div className="student-loading"><LoadingSpinner /></div> : error ? <div className="student-panel"><ErrorMessage>{error}</ErrorMessage></div> : <section className="student-panel table-panel"><div className="panel-heading"><div><p className="eyebrow"><SlidersHorizontal size={14} /> Your submissions</p><h2>{data.pagination.total} grievance{data.pagination.total === 1 ? '' : 's'}</h2></div></div>{data.grievances.length ? <div className="grievance-table-wrap"><table className="grievance-table"><thead><tr><th>Grievance</th><th>Category</th><th>Priority</th><th>Status</th><th>Submitted</th><th /></tr></thead><tbody>{data.grievances.map((grievance) => <tr key={grievance.id}><td><Link to={`/student/grievances/${grievance.id}`} className="table-title">{grievance.grievanceNumber}<span>{grievance.title}</span></Link></td><td>{grievance.category}<small>{grievance.department}</small></td><td><PriorityBadge priority={grievance.priority} /></td><td><StatusBadge status={grievance.status} /></td><td>{new Date(grievance.submittedAt).toLocaleDateString()}</td><td><Link className="table-action" to={`/student/grievances/${grievance.id}`}>View</Link></td></tr>)}</tbody></table></div> : <EmptyState title="No grievances found" description="Try changing your filters or submit a new grievance." action={<Button to="/student/grievances/new">Submit a grievance</Button>} />}<div className="pagination"><button disabled={data.pagination.page <= 1} onClick={() => setFilters({ ...filters, page: filters.page - 1 })}>Previous</button><span>Page {data.pagination.page} of {Math.max(1, data.pagination.totalPages)}</span><button disabled={data.pagination.page >= data.pagination.totalPages} onClick={() => setFilters({ ...filters, page: filters.page + 1 })}>Next</button></div></section>}</div></main>
+}
+
+export default StudentGrievances

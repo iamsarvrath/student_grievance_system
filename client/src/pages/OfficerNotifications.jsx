@@ -1,0 +1,8 @@
+import { useEffect, useState } from 'react'
+import EmptyState from '../components/common/EmptyState'
+import ErrorMessage from '../components/common/ErrorMessage'
+import LoadingSpinner from '../components/common/LoadingSpinner'
+import { officerAPI } from '../services/api'
+
+function OfficerNotifications() { const [items, setItems] = useState(null); const [error, setError] = useState(''); useEffect(() => { officerAPI.notifications().then((response) => setItems(response.data.data.notifications)).catch(() => setError('Unable to load notifications.')) }, []); const readAll = async () => { await officerAPI.markAllNotificationsRead(); setItems(items.map((item) => ({ ...item, isRead: true }))) }; if (!items) return <main className="student-page"><div className="student-loading">{error ? <ErrorMessage>{error}</ErrorMessage> : <LoadingSpinner />}</div></main>; return <main className="student-page"><div className="student-container narrow-container"><header className="student-page-heading"><div><p className="eyebrow">Officer workspace</p><h1>Notifications</h1></div><button className="button button-outline" type="button" onClick={readAll}>Mark all as read</button></header><section className="student-panel notification-panel">{items.length ? items.map((item) => <div className={`notification-row ${item.isRead ? 'is-read' : ''}`} key={item.id}><span><strong>{item.title}</strong><small>{item.message}</small><time>{new Date(item.createdAt).toLocaleString()}</time></span></div>) : <EmptyState title="No notifications" description="Assignments and workflow changes will appear here." />}</section></div></main> }
+export default OfficerNotifications

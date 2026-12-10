@@ -1,0 +1,26 @@
+/* oxlint-disable react/set-state-in-effect, react-hooks/exhaustive-deps */
+import { ArrowLeft, Send } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import Button from '../components/common/Button'
+import ErrorMessage from '../components/common/ErrorMessage'
+import LoadingSpinner from '../components/common/LoadingSpinner'
+import StatusBadge from '../components/common/StatusBadge'
+import PriorityBadge from '../components/common/PriorityBadge'
+import CommentList from '../components/student/CommentList'
+import GrievanceTimeline from '../components/student/GrievanceTimeline'
+import AttachmentList from '../components/student/AttachmentList'
+import { officerAPI } from '../services/api'
+
+function OfficerDetails() {
+  const { id } = useParams(); const [data, setData] = useState(null); const [remark, setRemark] = useState(''); const [commentText, setCommentText] = useState(''); const [error, setError] = useState(''); const [saving, setSaving] = useState(false)
+  const load = async () => { try { setData((await officerAPI.details(id)).data.data.grievance) } catch (requestError) { setError(requestError.response?.data?.message || 'Unable to load grievance.') } }
+  useEffect(() => { load() }, [id])
+  const transition = async (status) => { setSaving(true); try { await officerAPI.transition(id, { status, remark }); setRemark(''); await load() } catch (requestError) { setError(requestError.response?.data?.message || 'Unable to change status.') } finally { setSaving(false) } }
+  const submitComment = async (event) => { event.preventDefault(); setSaving(true); try { await officerAPI.comment(id, commentText); setCommentText(''); await load() } catch (requestError) { setError(requestError.response?.data?.message || 'Unable to add comment.') } finally { setSaving(false) } }
+  if (!data && !error) return <main className="student-page"><div className="student-loading"><LoadingSpinner /></div></main>
+  if (!data) return <main className="student-page"><div className="student-container"><ErrorMessage>{error}</ErrorMessage></div></main>
+  const next = data.status === 'SUBMITTED' ? ['UNDER_REVIEW'] : data.status === 'ASSIGNED' ? ['IN_PROGRESS'] : data.status === 'IN_PROGRESS' ? ['RESOLVED'] : data.status === 'REOPENED' ? ['IN_PROGRESS'] : []
+  return <main className="student-page"><div className="student-container narrow-container"><Link className="back-link" to="/officer/grievances"><ArrowLeft size={16} /> Back to queue</Link><header className="detail-heading"><div><p className="eyebrow">{data.grievanceNumber}</p><h1>{data.title}</h1><div className="detail-badges"><StatusBadge status={data.status} /><PriorityBadge priority={data.priority} /></div></div><span className="detail-date">Student: {data.studentName}</span></header>{error && <ErrorMessage>{error}</ErrorMessage>}<div className="detail-grid"><div className="detail-main"><section className="student-panel detail-section"><p className="eyebrow">Grievance information</p><p className="detail-description">{data.description}</p><div className="meta-grid"><span><small>Category</small><strong>{data.category}</strong></span><span><small>Department</small><strong>{data.department}</strong></span><span><small>Due date</small><strong className={data.isOverdue ? 'overdue-text' : ''}>{data.isOverdue ? 'Overdue' : new Date(data.dueAt).toLocaleDateString()}</strong></span><span><small>Student ID</small><strong>{data.studentId}</strong></span><span><small>Submitted</small><strong>{new Date(data.submittedAt).toLocaleDateString()}</strong></span></div></section><section className="student-panel detail-section"><p className="eyebrow">Workflow</p><h2>Status timeline</h2><GrievanceTimeline updates={data.updates} /></section><section className="student-panel detail-section"><p className="eyebrow">Conversation</p><h2>Comments</h2><CommentList comments={data.comments} /><form className="comment-form" onSubmit={submitComment}><textarea value={commentText} onChange={(event) => setCommentText(event.target.value)} placeholder="Write a reply..." rows="3" required /><Button type="submit" disabled={saving}><Send size={15} /> Send</Button></form></section></div><aside className="detail-aside"><section className="student-panel detail-section"><p className="eyebrow">Actions</p>{next.length ? <>{next.map((status) => <div className="action-section" key={status}><h3>{status.replace('_', ' ')}</h3>{status === 'RESOLVED' && <textarea value={remark} onChange={(event) => setRemark(event.target.value)} placeholder="Resolution remark (minimum 10 characters)" rows="4" />}{status !== 'RESOLVED' && <textarea value={remark} onChange={(event) => setRemark(event.target.value)} placeholder="Optional workflow remark" rows="3" />}<Button onClick={() => transition(status)} disabled={saving}>{status === 'RESOLVED' ? 'Resolve grievance' : `Move to ${status.replace('_', ' ')}`}</Button></div>)}</> : <p className="muted-copy">No officer action is available for this status.</p>}</section><section className="student-panel detail-section"><p className="eyebrow">Attachments</p><AttachmentList attachments={data.attachments} /></section></aside></div></div></main>
+}
+export default OfficerDetails

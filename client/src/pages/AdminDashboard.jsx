@@ -1,0 +1,11 @@
+import { ArrowRight, ShieldCheck } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import ErrorMessage from '../components/common/ErrorMessage'
+import LoadingSpinner from '../components/common/LoadingSpinner'
+import StatusBadge from '../components/common/StatusBadge'
+import PriorityBadge from '../components/common/PriorityBadge'
+import { adminAPI } from '../services/api'
+
+function AdminDashboard() { const [data, setData] = useState(null); const [error, setError] = useState(''); useEffect(() => { adminAPI.dashboard().then((response) => setData(response.data.data)).catch(() => setError('Unable to load system overview.')) }, []); return <main className="student-page"><div className="student-container"><header className="student-page-heading"><div><p className="eyebrow"><ShieldCheck size={14} /> Administration</p><h1>System overview</h1><p>Monitor the grievance lifecycle and manage core directory data.</p></div></header>{!data ? <div className="student-loading">{error ? <ErrorMessage>{error}</ErrorMessage> : <LoadingSpinner />}</div> : <><div className="stat-grid admin-stat-grid">{[['total', 'Total'], ['submitted', 'Submitted'], ['underReview', 'Under review'], ['assigned', 'Assigned'], ['inProgress', 'In progress'], ['resolved', 'Resolved'], ['closed', 'Closed'], ['reopened', 'Reopened'], ['overdue', 'Overdue']].map(([key, label]) => <div className="stat-card" key={key}><span>{label}</span><strong>{data.statistics[key] ?? 0}</strong></div>)}</div><section className="student-panel"><div className="panel-heading"><div><p className="eyebrow">System activity</p><h2>Recent grievances</h2></div><Link to="/admin/grievances">Open all <ArrowRight size={15} /></Link></div><div className="recent-list">{data.recentGrievances.map((item) => <Link className="recent-row" to={`/admin/grievances/${item.id}`} key={item.id}><span className="recent-id">{item.grievanceNumber}</span><span className="recent-title">{item.title}<small>{item.studentName} · {item.department}</small></span><PriorityBadge priority={item.priority} /><StatusBadge status={item.status} /><span className="recent-date">{new Date(item.submittedAt).toLocaleDateString()}</span></Link>)}</div></section></>}</div></main> }
+export default AdminDashboard

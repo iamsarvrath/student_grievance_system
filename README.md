@@ -255,15 +255,9 @@ Create a TiDB Cloud Starter instance in MySQL-compatible mode. Keep its credenti
 
 On a fresh database, run `server/database/schema.sql`, then `server/database/seed.sql` using TiDB's SQL editor or a TLS-enabled MySQL client. The schema already contains the Level 5 fields; do not run `level5_migration.sql` on a fresh database. The seed contains fictional demo student/officer accounts and data; never enter real student information.
 
-### 3. Deploy the Render Blueprint
+### 3. Rotate demo logins and create your administrator
 
-In Render, create a Blueprint from the GitHub repository and use the repository-root `render.yaml`. When prompted, provide `DB_HOST`, `DB_USER`, and `DB_PASSWORD` from TiDB. The Blueprint sets the TiDB port to `4000`, database name to `student_grievance_db`, and TLS on. It generates a JWT secret, configures secure cookies and the Render proxy, and builds the client with the API host.
-
-Keep the static service name `grievance-demo-web`, because the API CORS origin is configured for `https://grievance-demo-web.onrender.com`. If Render requires a different available service name, update `CLIENT_URL` on the API to the static site's exact HTTPS origin.
-
-### 4. Create your own administrator
-
-The demo seed intentionally does not create an administrator with a published password. From a trusted local terminal, open the `server` directory and run the following. First rotate the seeded student/officer passwords, then create the administrator:
+Do this before deploying the public API so the known local seed passwords are no longer valid. From a trusted local terminal, open the `server` directory and run:
 
 Set `CLIENT_URL`, `JWT_SECRET`, `COOKIE_SECURE=true`, `TRUST_PROXY_HOPS=1`, `DB_SSL=true`, and the TiDB `DB_*` values in that terminal before running the commands. First rotate the seeded student/officer passwords, then create the administrator:
 
@@ -286,6 +280,12 @@ npm run create-admin -- demo-admin@example.com "Demo Administrator"
 ```
 
 Both scripts generate one-time passwords and print them once. Save the credentials privately and share only the accounts needed for your demo with your instructor; never put the generated credentials in this repository. The rotation invalidates the well-known local seed passwords on the public database.
+
+### 4. Deploy the Render Blueprint
+
+In Render, create a Blueprint from the GitHub repository and use the repository-root `render.yaml`. When prompted, provide `DB_HOST`, `DB_USER`, and `DB_PASSWORD` from TiDB. The Blueprint sets the TiDB port to `4000`, database name to `student_grievance_db`, and TLS on. It generates a JWT secret, configures secure cookies and the Render proxy, and builds the client with the API host.
+
+Keep the static service name `grievance-demo-web`, because the API CORS origin is configured for `https://grievance-demo-web.onrender.com`. If Render requires a different available service name, update `CLIENT_URL` on the API to the static site's exact HTTPS origin.
 
 ### Free-tier limitations
 

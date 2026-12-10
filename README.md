@@ -24,30 +24,42 @@ The lifecycle, authentication and business operations are planned for later leve
 
 ## Level 0: architecture and decisions
 
-The project uses a deliberate three-layer architecture:
+The deployed demo uses a three-layer architecture: the browser runs the React client, the Express API handles requests and business rules, and TiDB stores application data.
 
-```text
-React + Vite client
-	|
-	| HTTP / REST API
-	v
-Node.js + Express server
-	|
-	| SQL through mysql2
-	v
-MySQL database
+```mermaid
+flowchart LR
+    USERS["Student / Officer / Admin"] --> BROWSER["Browser"]
+
+    subgraph RENDER["Render"]
+        FRONTEND["Static site<br/>React + Vite"]
+        API["Web service<br/>Node.js + Express<br/>Routes → middleware → controllers → services"]
+        FILES["Temporary server disk<br/>uploaded file bytes"]
+    end
+
+    TIDB[("TiDB Cloud<br/>MySQL-compatible database")]
+    GITHUB["GitHub repository<br/>main + render.yaml"]
+
+    BROWSER -->|"Loads website"| FRONTEND
+    BROWSER <-->|"HTTPS REST / JSON<br/>credentialed requests + HTTP-only JWT cookie"| API
+    API -->|"TLS via mysql2<br/>accounts, grievances, attachment metadata"| TIDB
+    API -->|"Multer stores uploaded files"| FILES
+    GITHUB -->|"Deploys frontend and API"| FRONTEND
+    GITHUB -->|"Blueprint configuration"| API
 ```
 
-The frontend and backend are separate applications under `client/` and `server/`. The architecture is designed around separation of concerns, reusable modules, environment-based configuration, centralized error handling and future role-based authorization.
+The frontend and backend are separate applications under `client/` and `server/`. The architecture is designed around separation of concerns, reusable modules, environment-based configuration, centralized error handling and role-based authorization.
 
 ### Technology stack
 
 - Frontend: React, Vite, JavaScript, React Router, Axios, CSS and Lucide React
 - Backend: Node.js, Express.js and REST API architecture
-- Database: MySQL through `mysql2`
+- Database: TiDB Cloud (MySQL-compatible) through `mysql2`
+- Hosting: Render static site and web service, configured through `render.yaml`
 - Development: npm and Nodemon
 - API testing: Postman can be used with the backend endpoints
-- Planned later: Multer, Recharts and grievance business workflows
+- Supporting libraries: bcrypt, JWT authentication, Multer file uploads and Express Validator
+
+Uploaded file metadata is stored in TiDB, while file bytes are stored on the Render API's temporary filesystem and may disappear after a restart or redeploy.
 
 No alternative framework, database or backend stack has been introduced.
 
